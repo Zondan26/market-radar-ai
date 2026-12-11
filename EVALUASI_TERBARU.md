@@ -1,6 +1,6 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-10 15:56:30 WIB
-- **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
+- **Diperbarui:** 2026-12-11 09:16:35 WIB
+- **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
 ## Perintah Aktif untuk MT5 (`strategy_command.json`)
@@ -42,23 +42,27 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut adalah analisis evaluasi riset scalping otomatis berdasarkan data yang tersedia:
+Berikut adalah laporan analisis evaluasi performa sistem scalping otomatis:
+
+---
 
 ### 1. Evaluasi Profit vs Rugi
-* **Performa Keseluruhan:** Meskipun tingkat kemenangan (*win rate*) cukup baik di angka **62.6%** (77 WIN dari 123 trade), net PnL masih bernilai negatif **-$74.42**. Hal ini disebabkan oleh dominasi **Rugi Besar (38 trade)** yang menggerus hasil dari 28 Untung Besar dan 25 Untung Kecil.
-* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat sebesar **$5.48**, namun terjadi erosi yang masif sebesar **$79.9** atau setara dengan **1458.03%** dari puncak akibat akumulasi kerugian besar di akhir sesi.
-* **Auto-Cut vs SL:** Mekanisme *Auto-Cut* (terutama kategori *Cut Untung Tidak Stabil* sebanyak 24 kali) efektif mengamankan profit kecil secara cepat, namun perbandingan risiko tidak seimbang karena *Stop Loss* (SL) menghasilkan kerugian nominal yang jauh lebih besar daripada rata-rata profit yang dipangkas.
+* **Anomali Kinerja:** Meskipun *win rate* mencapai **62.6%** (77 menang vs 46 kalah), hasil akhir justru membukukan **Net Loss -$74.42**. Terjadi ketimpangan *Risk-to-Reward Ratio* (RRR) yang sangat buruk.
+* **Puncak Profit & Erosi:** Puncak performa (*peak profit*) hanya mencapai **$5.48** sebelum mengalami erosi ekstrem sebesar **-$79.90 (-1458.03%)**, yang secara otomatis memicu pengaktifan rem tangan drawdown (*rem_tangan_30pct_aktif*).
+* **Auto-Cut vs Stop Loss (SL):** 
+  * Eksekusi *Auto-Cut* (termasuk *Profit Cut 10-15%*, *Basket Cut*, dan *ADX Cut*) berhasil mengamankan profit rata-rata kecil berkisar **+$0.33 s.d. +$6.00** (beberapa tembus +$11.60).
+  * Namun, proteksi rugi gagal menahan laju kerugian: tercatat **38 RUGI_BESAR** berbanding hanya 8 RUGI_KECIL. Setiap kali terkena `SL_HIT`, akun terpukul rata-rata **-$11.44 s.d. -$14.54** (setara 2–3x lipat rata-rata profit), menghapus akumulasi keuntungan secara masif.
 
-### 2. Evaluasi Durasi Tahan
-* **Ke TP (Take Profit):** Rata-rata durasi **13.19 menit**, menunjukkan posisi yang sukses mencapai target memerlukan waktu tahan yang wajar untuk ukuran timeframe M5/M15.
-* **Ke SL (Stop Loss):** Rata-rata durasi **9.38 menit**. Durasi ini relatif cepat, mengindikasikan volatilitas tinggi pada XAUUSD yang langsung menabrak batas risiko ketika arah market berbalik.
-* **Auto-Cut Tanpa TP/SL:** Rata-rata durasi sangat singkat yaitu **2.9 menit**. Ini menunjukkan respons sistem yang agresif untuk keluar pasar secara dini guna menghindari fluktuasi liar.
+---
 
-### 3. Evaluasi Blok 10 Entry & Pola Kesalahan (`error_memory`)
-* **Blok Entry:** Performa sangat fluktuatif. Blok awal hingga tengah sempat konsisten untung (misal: Entry #101-#110 sukses 100% net +$35.42), namun memburuk drastis pada blok akhir, terutama **Entry #121-#123** yang mencatat net **-$24.44** dengan durasi bengkak hingga 24.14 menit.
-* **Pola Kesalahan:** Berdasarkan *error_memory*, kesalahan terbanyak terkonsentrasi pada **`rugi_skor_tinggi_ge_75` (37 kejadian)** dan **`rugi_tahan_lama_ge_10_menit` (10 kejadian)**. Artinya, sistem kerap masuk pada sinyal dengan skor keyakinan tinggi (>75) namun tetap berujung rugi besar ketika durasi tahan melebihi 10 menit.
+### 2. Evaluasi Durasi Tahan (Holding Time)
+* **Ke TP:** Rata-rata **13.19 menit** (sesuai horizon M15).
+* **Auto-Cut (Tanpa TP/SL):** Rata-rata sangat cepat, **2.90 menit**. Mayoritas *winning trade* keluar dalam rentang 10 detik s.d. 3 menit. Ini membuktikan logika *scalping momentum* bekerja sangat efisien saat pasar searah.
+* **Ke SL:** Rata-rata **9.38 menit**, namun pada kasus ekstrem (Entry #122–#123) posisi tertahan hingga **>35 menit** sebelum terkena SL penuh. Durasi tahan posisi merugi yang dibiarkan terlalu lama terbukti menjadi penyebab utama pembengkakan kerugian.
 
-### 4. Saran Penyetelan Parameter Konkret
-1. **Perketat Filter Sinyal & Skor (>80):** Karena kategori `rugi_skor_tinggi_ge_75` mendominasi kesalahan (37x), tingkatkan `min_probabilitas` dari 63 menjadi minimal **70-75** dan pastikan validasi tren M15 lebih ketat untuk menghindari jebakan *false breakout*.
-2. **Implementasikan Time-Based Stop (Max Holding Time):** Batasi durasi tahan maksimum (misal: *hard cut* otomatis jika posisi belum TP/SL dalam waktu **8-10 menit**) untuk memotong potensi kerugian lama (>10 menit) yang terbukti menjadi penyebab utama kerugian besar.
-3. **Optimalkan Rasio Risk-to-Reward (R:R):** Turunkan toleransi *Stop Loss* atau sesuaikan jarak ATR (`jarak_tambah_atr`) agar besaran kerugian per trade (*SL Hit*) tidak lebih besar daripada potensi profit dari *Auto-Cut*, sehingga *win rate* 62.6% dapat menghasilkan net profit yang positif.
+---
+
+### 3. Evaluasi Blok 10 Entry & Pola Kesalahan (*Error Memory*)
+* **Dinamika Blok:** Terlihat pola siklus tajam (*boom-and-bust*). Blok awal (#31–#50) dan blok tengah (#101–#110) sangat konsisten profit (total +$69.02). Namun, saat terjadi pembalikan tren pada blok #51–#70 dan #111–#123, sistem mengalami kerugian beruntun (*streak loss*) yang memotong seluruh profit sebelumnya.
+* **Pola Kesalahan Dominan:**
+  1. `rugi_skor_tinggi_ge_75` (**37 kasus**): Ini adalah anomali paling berbahaya. Sinyal dengan konfluensi tinggi (skor 80–100 pada M5 & M15) justru menyumbang mayoritas kerugian besar. Hal ini mengindikasikan indikator pembentuk skor
