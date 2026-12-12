@@ -1,6 +1,6 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-12 01:28:48 WIB
-- **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-3-flash-preview) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
+- **Diperbarui:** 2026-12-12 16:51:35 WIB
+- **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
 ## Perintah Aktif untuk MT5 (`strategy_command.json`)
@@ -42,23 +42,30 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut adalah analisis evaluasi riset scalping otomatis Anda:
+Berikut adalah laporan evaluasi hasil riset scalping otomatis:
 
-### 1. Evaluasi Profit vs Rugi
-*   **Performa Netral-Negatif:** Meskipun *win rate* mencapai **62.6%**, hasil akhir adalah **Net Profit -$74.42**. Ini menunjukkan masalah serius pada *Risk-to-Reward Ratio*.
-*   **Erosi Profit Ekstrim:** Puncak profit hanya **$5.48**, namun terjadi erosi sebesar **$79.9 (1458.03%)**. Hal ini mengindikasikan sistem kehilangan seluruh keuntungan dan modal tergerus dalam waktu singkat setelah mencapai puncak.
-*   **Auto-cut vs SL:** Strategi *Profit Cut 10-15%* berhasil mengamankan 24 trade, namun jumlah **Rugi Besar (38)** jauh melampaui **Untung Besar (28)**. SL yang terkena (SL Hit) memiliki nilai kerugian yang jauh lebih besar daripada rata-rata profit yang diambil.
+---
 
-### 2. Evaluasi Durasi Tahan
-*   **Kecepatan SL:** Rata-rata durasi ke **SL (9.38 menit)** lebih cepat dibandingkan ke **TP (13.19 menit)**. Ini menandakan entri sering kali melawan momentum kuat atau berada di titik jenuh tren.
-*   **Auto-cut Efisien:** Durasi *auto-cut* tanpa TP/SL sangat singkat (**2.9 menit**), yang membantu mengurangi paparan risiko pada kondisi pasar tidak stabil, namun tidak cukup untuk menutupi kerugian dari SL yang lebar.
+### 1. Evaluasi Profit vs. Rugi
+* **Kinerja Finansial:** Meskipun *win rate* tergolong tinggi di angka **62.6%** (77 Menang / 46 Kalah dari 123 *trade*), hasil akhir berujung rugi bersih **$-74.42**. Rasio *Risk-to-Reward* (RR) sangat timpang.
+* **Puncak Profit & Erosi:** Puncak profit akun hanya mencapai **$5.48**, sebelum mengalami erosi ekstrem sebesar **$79.90 (1458.03%)**, yang secara otomatis memicu status `rem_tangan_30pct_aktif`.
+* **Auto-Cut vs. SL:** Mekanisme *auto-cut* (`PROFIT_CUT_10_15_PCT`, `BASKET_PROFIT_CUT`, dan ADX) sukses memotong profit secara prematur dengan rata-rata hasil kecil ($0.30 – $5.00). Sebaliknya, *Stop Loss* (SL) dibiarkan menghantam batas maksimal dengan kerugian per transaksi mencapai **$-11.44 hingga $-14.54** (kategori RUGI_BESAR mencapai 38 kali vs RUGI_KECIL hanya 8 kali). 
 
-### 3. Evaluasi Blok 10 Entry & Error Memory
-*   **Ketidakkonsistenan Blok:** Sistem sempat perform sangat baik pada blok #31-#50 dan #101-#110 (Win rate tinggi). Namun, kehancuran terjadi pada blok #111-#123 dengan kerugian beruntun yang dalam.
-*   **Pola Kesalahan (Error Memory):** Ditemukan **37 kasus rugi** pada skor tinggi (**>=75**). Ini adalah anomali kritis; sinyal yang dianggap "sangat kuat" oleh algoritma justru menjadi jebakan (*bull/bear trap*). 
-*   **Holding Error:** Terdapat 10 posisi rugi yang ditahan lebih dari 10 menit, yang seharusnya sudah di-cut lebih awal untuk tipe scalping M5.
+### 2. Evaluasi Durasi Tahan (Holding Time)
+* **Durasi TP:** Rata-rata **13.19 menit**.
+* **Durasi Auto-Cut:** Sangat cepat, rata-rata **2.90 menit** (bahkan banyak keluar dalam <1 menit). Sistem terlalu agresif mengamankan keuntungan receh.
+* **Durasi SL:** Rata-rata **9.38 menit**, namun pada fase anomali pasar (Blok #121–#123), posisi rugi ditahan hingga **35 menit** sebelum menyentuh SL.
+* **Kesimpulan Durasi:** Terjadi ketidakseimbangan psikologis/logika algoritma: *menahan posisi rugi jauh lebih lama daripada membiarkan posisi profit berkembang*.
 
-### 4. Saran Penyetelan Parameter Konkret
-1.  **Perketat Filter Volatilitas:** Naikkan `min_probabilitas` menjadi **70%** dan gunakan filter ATR yang lebih ketat (misal: `jarak_tambah_atr` dinaikkan ke **0.45**) untuk menghindari entri saat market XAUUSD sedang bergerak liar tanpa arah (sideways lebar).
-2.  **Rasio SL Dinamis:** Kurangi jarak SL manual atau implementasikan *Trailing Stop* yang aktif setelah profit mencapai 5%. Jangan biarkan trade dengan skor tinggi (80-100) berakhir dengan kerugian besar; jika skor turun di bawah 60 saat trade berjalan, lakukan *emergency exit*.
-3.  **Optimalisasi Jeda (Pause):** Karena `rem_tangan_30pct_aktif` sudah terpicu, naikkan `pause_duration_seconds` menjadi **7200 (2 jam)** jika terjadi penurunan saldo >5% dalam satu blok 10 entry untuk memutus rantai *revenge trading* otomatis.
+### 3. Evaluasi Blok 10 Entry & Memori Kesalahan (`error_memory`)
+* **Dinamika Blok:** Kemenangan bersifat beruntun namun rentan (misal Blok #101–#110 mencetak profit penuh **+$35.42** tanpa loss). Namun, keuntungan tersebut langsung terhapus seketika hanya dalam 2 blok berikutnya (Blok #111–#123 menyumbang total minus **$-32.22** hanya dari 6 transaksi rugi).
+* **Pola Kesalahan:**
+  * **`rugi_skor_tinggi_ge_75` (37 kali):** Mayoritas kekalahan fatal terjadi pada saat sinyal bernilai keyakinan tinggi (skor 80–100 pada M5/M15). Ini mengindikasikan algoritma mengalami *indicator lag* (membeli/menjual di pucuk pembalikan tren).
+  * **`rugi_tahan_lama_ge_10_menit` (10 kali):** Sistem membiarkan posisi melawan arus tren tanpa mitigasi dini.
+
+---
+
+### 4. Rekomendasi Penyetelan Parameter Konkret
+
+1. **Kompensasi Jarak SL Dinamis / Hard SL Maksimal:**
+   * Batasi nilai kerugian moneter absolut per trade maksimal **$-4.00 s.d. $-5.0
