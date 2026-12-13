@@ -1,5 +1,5 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-13 08:41:34 WIB
+- **Diperbarui:** 2026-12-13 22:16:02 WIB
 - **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
@@ -42,22 +42,23 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut adalah analisis singkat, padat, dan tuntas berdasarkan data evaluasi riset scalping otomatis:
+Berikut adalah analisis evaluasi riset scalping otomatis (XAUUSD & EURUSD, lot 0.01, M5+M15) secara singkat, padat, dan tuntas:
 
 ### 1. Evaluasi Profit vs Rugi
-* **Kinerja Keseluruhan:** Meskipun *Win Rate* cukup tinggi di angka 62.6% (77 Win dari 123 Trade), sistem mencatatkan Net Profit negatif sebesar **-$74.42**.
-* **Puncak & Erosi Profit:** Puncak profit (*peak profit*) tercatat sebesar $5.48, namun mengalami erosi yang sangat ekstrem sebesar **1,458.03%** (-$79.9), yang mengindikasikan ketidakmampuan sistem mengunci profit secara optimal.
-* **Auto-Cut vs SL:** Kategori `RUGI_BESAR` mendominasi (38 trade) dibandingkan `RUGI_KECIL` (8 trade). Ini menunjukkan bahwa mekanisme *Stop Loss* (SL) jauh lebih sering menjebol ekuitas dengan nominal besar alih-alih diredam lebih awal oleh auto-cut atau *Trailing Stop*.
+* **Kinerja Keseluruhan:** Meskipun tingkat kemenangan (*win rate*) cukup baik di angka **62.6%** (77 WIN / 46 LOSS), sistem mencatatkan net profit negatif **-$74.42**. 
+* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat sebesar **+$5.48**, namun mengalami erosi masif sebesar **1,458.03%** (-$79.9) akibat akumulasi kerugian besar.
+* **Auto-Cut vs SL:** Kategori `RUGI_BESAR` mendominasi (38 trade) dibandingkan `RUGI_KECIL` (8 trade). Ini menunjukkan bahwa ketika sistem terkena Stop Loss (SL) atau `PROFIT_CUT_10_15_PCT` gagal menahan volatilitas, besar kerugian per transaksi (rata-rata >$11) jauh menggerus hasil dari transaksi yang menang.
 
-### 2. Evaluasi Durasi Tahan
-* **Ke TP vs SL vs Auto-Cut:** Rata-rata durasi tahan menuju TP adalah **13.19 menit**, ke SL **9.38 menit**, dan auto-cut tanpa TP/SL sangat cepat di angka **2.9 menit**.
-* **Analisis Anomali:** Durasi tahan yang mencapai belasan hingga 35 menit pada trade terakhir (`Entry #122` & `#123` hingga ~35 menit) menunjukkan sistem melanggar filosofi scalping murni saat pasar berbalik arah, berujung pada kerugian besar.
+### 2. Evaluasi Durasi Tahan (TP, SL, & Auto-Cut)
+* **Ke TP (13.19 menit):** Durasi rata-rata menuju Take Profit relatif wajar untuk timeframe M5+M15, menunjukkan sistem mampu mengunci target jika tren mendukung.
+* **Ke SL (9.38 menit):** Durasi menuju Stop Loss tergolong cepat. Ini mengindikasikan bahwa posisi sering kali langsung melawan arah setelah dibuka atau menghadapi lonjakan volatilitas mendadak (terutama pada XAUUSD).
+* **Auto-Cut Tanpa TP/SL (2.9 menit):** Durasi yang sangat singkat ini menunjukkan mekanisme *auto-cut* berfungsi aktif dengan cepat memangkas posisi yang stagnan atau mendeteksi ketidakstabilan pasar.
 
 ### 3. Evaluasi Blok 10 Entry & Pola Kesalahan (`error_memory`)
-* **Blok Entry:** Kinerja sangat fluktuatif. Blok awal hingga tengah sempat konsisten untung (misal: Entry #101-#110 profit $35.42), namun memburuk drastis pada blok akhir (`Entry #111-#120` rugi -$7.78 dan `Entry #121-#123` rugi -$24.44).
-* **Pola Kesalahan:** Berdasarkan `error_memory`, masalah utama terkonsentrasi pada `rugi_skor_tinggi_ge_75` (terjadi 37 kali) dan `rugi_tahan_lama_ge_10_menit` (10 kali). Sistem sering masuk dengan skor keyakinan tinggi (M5/M15 > 75), namun gagal mengantisipasi pembalikan tren (reversal) ketika posisi ditahan terlalu lama.
+* **Blok Entry:** Kinerja terlihat fluktuatif. Blok awal hingga tengah sempat stabil (misal: Entry #41-#50 net +$16.02 dan #101-#110 net +$35.42), namun memburuk drastis pada blok akhir seperti Entry #121-#123 (net -$24.44 dengan durasi membengkak hingga 24 menit).
+* **Pola Kesalahan:** Berdasarkan `error_memory`, masalah utama terkonsentrasi pada **`rugi_skor_tinggi_ge_75` (37x)** dan **`rugi_tahan_lama_ge_10_menit` (10x)**. Sistem kerap masuk pada sinyal dengan skor teknikal tinggi (>75) namun tetap berujung rugi besar karena posisi dibiarkan terlalu lama bertahan ketika market berbalik arah.
 
 ### 4. Saran Penyetelan Parameter Konkret
-1. **Perketat Filter Tren M15 (`wajib_kompak_m15` & `min_probabilitas`):** Naikkan ambang batas probabilitas minimum dari 63% menjadi ≥75% untuk mengurangi frekuensi sinyal palsu pada instrumen volatil seperti XAUUSD.
-2. **Implementasi Waktu Maksimal Tahan (*Max Holding Time*):** Batasi durasi scalping maksimal di kisaran 5–7 menit saja. Jika posisi belum mencapai TP dalam waktu tersebut, wajibkan sistem melakukan *auto-cut* untuk mencegah terjebak dalam `rugi_tahan_lama` yang memicu SL besar.
-3. **Optimasi Jarak ATR & Cut Profit:** Perkecil `jarak_tambah_atr` dan fungsikan *Trailing Stop* yang lebih agresif saat profit menyentuh kisaran 5%–10% untuk mengamankan *peak profit* agar tidak tererosi kembali ke zona merah.
+1. **Perketat Filter Sinyal & Konfirmasi M15:** Naikkan batas `min_probabilitas` dari 63% menjadi **70%–75%** guna menyaring sinyal palsu pada skor tinggi, serta pastikan `wajib_kompak_m15` benar-benar memvalidasi tren mayor sebelum entry.
+2. **Perpendek Batas Waktu Hold (Time-based Exit):** Tambahkan aturan batas waktu maksimal (misalnya cut otomatis jika posisi berstatus minus setelah **5–7 menit**) untuk mencegah durasi loss membengkak >10 menit yang menjadi sumber utama kerugian besar.
+3. **Optimalkan Rasio Risk-to-Reward (RRR):** Perketat jarak Stop Loss atau sesuaikan `jarak_tambah_atr` dan parameter *cut profit* agar nilai kerugian tunggal (*loss per trade*) tidak lebih besar dari rata-rata *win* yang dihasilkan.
