@@ -1,5 +1,5 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-17 13:54:38 WIB
+- **Diperbarui:** 2026-12-17 20:54:32 WIB
 - **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
@@ -42,23 +42,23 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut adalah analisis evaluasi riset scalping otomatis secara singkat, padat, dan tuntas:
+Berikut adalah analisis singkat, padat, dan tuntas dari data evaluasi riset scalping otomatis:
 
 ### 1. Evaluasi Profit vs Rugi
-* **Kinerja Keseluruhan:** Meskipun *win rate* cukup baik di angka 62.6% (77 WIN / 46 LOSS), sistem mencatatkan net PnL negatif sebesar **-$74.42**. Ini terjadi karena ukuran kerugian (*RUGI_BESAR* sebanyak 38 trade) jauh menggerus akumulasi kemenangan.
-* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat di **$5.48**, namun mengalami erosi masif sebesar **$79.9** atau setara dengan **1458.03%**. 
-* **Auto-Cut vs SL:** Mekanisme *auto-cut* (terutama melalui modul *PROFIT_CUT_10_15_PCT*) berhasil mengamankan profit kecil secara cepat, namun gagal menahan posisi ketika tren berbalik. Akibatnya, saat harga terkena *Stop Loss (SL)*, besar nominal ruginya jauh melampaui rata-rata profit yang berhasil dikunci sebelumnya.
+* **Kinerja Keseluruhan:** Meskipun *win rate* cukup baik di angka **62.6%** (77 win / 46 loss), total net PnL berakhir negatif **-$74.42**. Ini menunjukkan masalah asimetri risiko-imbal hasil (*risk-reward ratio* yang buruk).
+* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat sangat kecil di **$5.48**, namun mengalami erosi masif sebesar **$79.9** atau **1458.03%** dari puncak. 
+* **Auto-Cut vs SL:** Mekanisme auto-cut profit (10%-15%) gagal mengamankan akumulasi karena tertelan oleh ukuran *loss* per transaksi yang jauh lebih besar. Dominasi kategori `RUGI_BESAR` (38 kejadian) membuktikan bahwa *Stop Loss* (SL) tunggal memberikan hantaman yang merusak saldo dibandingkan profit tipis dari auto-cut.
 
-### 2. Evaluasi Durasi Tahan (Holding Time)
-* **Ke TP (Take Profit):** Rata-rata durasi **13.19 menit**, menunjukkan bahwa target profit membutuhkan waktu konfirmasi tren yang cukup panjang pada timeframe M5+M15.
-* **Ke SL (Stop Loss):** Rata-rata durasi **9.38 menit**, mengindikasikan bahwa posisi yang salah arah cenderung dibiarkan terlalu lama sebelum akhirnya tersangkut di SL.
-* **Auto-Cut Tanpa TP/SL:** Rata-rata durasi sangat singkat yaitu **2.9 menit**, membuktikan efektivitas sistem dalam memotong posisi dengan cepat saat kondisi pasar mulai tidak stabil.
+### 2. Evaluasi Durasi Tahan
+* **Ke TP (13.19 menit):** Durasi rata-rata menuju *Take Profit* relatif wajar untuk timeframe M5+M15, tetapi jumlahnya kalah efisien dibanding kecepatan pasar berbalik arah.
+* **Ke SL (9.38 menit):** Durasi tahan rugi tergolong terlalu lama untuk gaya *scalping*, membiarkan market menggerus margin sebelum akhirnya terkena SL besar.
+* **Auto-Cut Tanpa TP/SL (2.9 menit):** Durasi tercepat ini menunjukkan efektivitas sistem keluar cepat saat kondisi tidak stabil, namun belum mampu menutupi kerugian dari posisi yang terlanjur minus besar.
 
 ### 3. Evaluasi Blok 10 Entry & Pola Kesalahan (`error_memory`)
-* **Blok Entry:** Kinerja sangat fluktuatif. Blok awal hingga tengah sempat mencatat performa impresif (misal: Entry #101-#110 untung $35.42), namun performa anjlok parah di blok-blok akhir, terutama pada 3 entry terakhir (Entry #121-#123) yang merugi -$24.44 dengan durasi bengkak hingga 24+ menit.
-* **Pola Kesalahan:** Berdasarkan `error_memory`, masalah utama didominasi oleh **`rugi_skor_tinggi_ge_75` (37x)** dan **`rugi_tahan_lama_ge_10_menit` (10x)**. Sistem sering masuk pada sinyal dengan skor teknikal tinggi (>75) namun mengabaikan perubahan momentum sesaat yang berujung pada kerugian besar.
+* **Dinamika Blok:** Performa sangat fluktuatif. Blok awal hingga tengah sempat konsisten untung (misal: Entry #101-#110 untung $35.42), namun performa anjlok drastis pada blok akhir (#121-#123 dengan net -$24.44 dan durasi membengkak hingga 24+ menit).
+* **Pola Kesalahan:** Memori kesalahan mendeteksi dominasi `rugi_skor_tinggi_ge_75` (37x). Ironisnya, posisi dengan skor sinyal tinggi (skor 80–100) justru kerap berujung pada kerugian besar (`RUGI_BESAR`), mengindikasikan indikator penjenjang skor rentan terhadap *fake breakout* atau jebakan tren di XAUUSD.
 
 ### 4. Saran Penyetelan Parameter Konkret
-1. **Perketat Jarak Stop Loss (SL) & Time-Based Exit:** Pangkas batas maksimal durasi tahan posisi rugi dari rata-rama ~9 menit menjadi maksimal 5 menit untuk mencegah kerugian besar (*RUGI_BESAR*).
-2. **Optimasi Filter Sinyal Skor Tinggi:** Tingkatkan ambang batas `min_probabilitas` dari 63% menjadi minimal 70%-75% guna menyaring sinyal palsu yang selama ini mendominasi kategori `rugi_skor_tinggi_ge_75`.
-3. **Turunkan Ambang Cut Profit & Perketat Rasio Risk-to-Reward:** Sesuaikan kembali rentang `cut_profit_min_pct` dan `cut_profit_max_pct` agar lebih agresif mengunci profit kecil sebelum terjadi pembalikan arah pasar yang drastis.
+1. **Perketat Risk-Reward Ratio (Persempit SL):** Karena rata-rata `RUGI_BESAR` merusak akumulasi profit, potong jarak *Stop Loss* atau terapkan *Trailing Stop* berbasis ATR yang lebih agresif (turunkan jarak ATR dari 0.35 ke rentang 0.20-0.25) guna membatasi kerugian per transaksi agar tidak lebih besar dari potensi auto-cut profit.
+2. **Revisi Validasi Skor Tinggi:** Lakukan filtrasi ulang pada indikator M5+M15. Jangan hanya mengandalkan skor $\ge 75$ jika sering memicu *false signal*. Tambahkan konfirmasi volume atau filter spread ketat khusus instrumen XAUUSD untuk memangkas entri di zona bahaya.
+3. **Pangkas Batas Maksimal Durasi Tahan (*Time-based Stop*):** Mengingat tren rugi sering terjadi pada durasi $>10$ menit (terlihat pada blok akhir hingga 35 menit), tambahkan aturan *Auto-Close* paksa jika posisi tidak bergerak ke arah profit dalam waktu maksimal 7-8 menit.
