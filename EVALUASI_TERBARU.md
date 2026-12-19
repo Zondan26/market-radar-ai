@@ -1,6 +1,6 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-20 00:46:08 WIB
-- **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
+- **Diperbarui:** 2026-12-20 03:43:48 WIB
+- **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
 ## Perintah Aktif untuk MT5 (`strategy_command.json`)
@@ -42,23 +42,17 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut adalah analisis evaluasi riset scalping otomatis berdasarkan data yang tersedia:
+Berikut adalah ringkasan analisis evaluasi riset scalping otomatis berdasarkan data yang disajikan:
 
-**1. Evaluasi Profit vs Rugi**
-*   **Performa Keseluruhan:** Meskipun tingkat kemenangan (*win rate*) cukup tinggi di angka 62.6% (77 win dari 123 trade), performa bersih secara finansial mengalami kerugian sebesar **-$74.42**.
-*   **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat pada $5.48, namun mengalami erosi yang sangat masif sebesar **1,458.03%** (-$79.9), yang memicu aktifnya fitur pengaman "rem tangan 30%".
-*   **Auto-Cut vs SL:** Mekanisme *auto-cut* profit (10-15%) berhasil mengamankan banyak posisi kecil hingga menengah, namun dominasi kerugian besar (*RUGI_BESAR* sebanyak 38 trade) yang terkena *Stop Loss* (SL) menggerus seluruh akumulasi keuntungan. Besarnya nominal SL jauh mendominasi dibandingkan rata-rata profit per trade.
+### 1. Evaluasi Profit vs Rugi
+* **Kinerja Asimetris:** Meskipun *Win Rate* tinggi (**62.6%**, 77 menang / 46 rugi), hasil akhir membukukan rugi bersih **-$74.42**. Ini terjadi karena ketimpangan rasio *Risk-to-Reward* (RR); frekuensi **RUGI_BESAR (38 kali)** menenggelamkan **UNTUNG_BESAR (28 kali)** dan **UNTUNG_KECIL (25 kali)**.
+* **Puncak Profit & Erosi:** Puncak profit sangat rendah (**$5.48**), mengalami erosi ekstrem sebesar **$79.90 (1458.03%)**, yang secara otomatis memicu status *rem tangan 30%*.
+* **Auto-Cut vs SL:** Fitur auto-cut profit (`PROFIT_CUT_10_15_PCT`, basket, ADX) memotong kemenangan terlalu dini dengan rentang hasil rata-rata **+$1.00 s.d. +$6.00** per posisi. Sebaliknya, posisi yang terkena *full Stop Loss (SL)* menderita kerugian masif **-$11.44 s.d. -$14.54** per entri (lot 0.01). Rasio keuntungan vs risiko berada di kisaran ~1:3 terbalik.
 
-**2. Evaluasi Durasi Tahan**
-*   **Ke TP:** Rata-rata durasi posisi menuju *Take Profit* adalah **13.19 menit**, menunjukkan posisi yang membutuhkan waktu sedikit lebih lama untuk matang.
-*   **Ke SL:** Rata-rata durasi posisi sebelum kena *Stop Loss* adalah **9.38 menit**. Durasi ini mengindikasikan bahwa posisi yang salah arah cenderung dibiarkan terlalu lama sebelum terpotong oleh sistem proteksi.
-*   **Auto-Cut Tanpa TP/SL:** Rata-rata durasi sangat cepat di angka **2.9 menit**, membuktikan bahwa sistem *auto-cut* bekerja cukup responsif dalam memangkas posisi yang tidak stabil.
+### 2. Evaluasi Durasi Tahan (Holding Duration)
+* **Ke TP:** Rata-rata **13.19 menit** (sesuai horizon scalping M5-M15).
+* **Ke Auto-Cut:** Sangat cepat, rata-rata **2.9 menit** (bahkan beberapa trade hanya 10–90 detik). Sistem terlalu agresif mengunci profit remah.
+* **Ke SL:** Rata-rata **9.38 menit**, namun data historis terbaru (#122–#123) menunjukkan anomali tahan rugi ekstrem hingga **>35 menit** (2.100+ detik). Posisi rugi dibiarkan mengambang jauh lebih lama daripada eksekusi cut-profit, memperbesar nilai kerugian.
 
-**3. Evaluasi Blok 10 Entry & Pola Kesalahan**
-*   **Blok 10 Entry:** Performa sangat fluktuatif. Blok awal hingga tengah sempat mencatatkan hasil positif (misal: Entry #31-#50), namun mengalami degradasi parah pada blok-blok selanjutnya (terutama Entry #61-#70 dan #121-#123) di mana rentetan *loss* mendominasi dan menghasilkan *drawdown* yang dalam.
-*   **Pola Kesalahan (*Error Memory*):** Dominasi kesalahan terbesar adalah kategori `rugi_skor_tinggi_ge_75` (tercatat 37 kali) dan `rugi_tahan_lama_ge_10_menit` (10 kali). Ini menunjukkan kelemahan di mana sinyal dengan skor tinggi (di atas 75) masih rentan berbalik arah, dan posisi rugi yang ditahan lebih dari 10 menit berujung pada kerugian maksimal (SL).
-
-**4. Saran Penyetelan Parameter Konkret**
-1.  **Perketat & Percepat Cut Loss (Time-based & Price-based SL):** Turunkan batas maksimal durasi tahan rugi dari 10 menit menjadi maksimal 5 menit untuk mencegah kerugian besar (*RUGI_BESAR*). Jika posisi tidak kunjung bergerak sesuai arah dalam waktu singkat, lakukan *force cut*.
-2.  **Validasi Ulang Skor Tinggi (>75):** Karena kategori `rugi_skor_tinggi_ge_75` mendominasi kesalahan, tingkatkan syarat konfirmasi (misalnya memperketat filter M15 atau menaikkan `min_probabilitas` dari 63 ke 68-70) untuk menyaring sinyal palsu pada instrumen XAUUSD.
-3.  **Optimasi Jarak ATR & Rasio Risiko:** Lebarkan sedikit jarak *Stop Loss* berbasis ATR atau perketat *Trailing Stop* lebih awal saat profit mulai terbentuk agar erosi profit tidak mencapai >1000% dari *peak profit*.
+### 3. Evaluasi Blok 10 Entry & Error Memory
+* **Dinamika Blok:** Performa sangat berfluktuasi. Blok #101–#110 mencatatkan hasil sempurna (10 win / 0 loss, **+$35.42**), namun langsung terhapus total oleh Blok #111–#120 (**-$7.78**) dan Blok #121–#123 (**-$24.44**
