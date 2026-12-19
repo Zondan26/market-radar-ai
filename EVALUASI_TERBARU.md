@@ -1,5 +1,5 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-19 20:27:17 WIB
+- **Diperbarui:** 2026-12-20 00:46:08 WIB
 - **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
@@ -42,23 +42,23 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut adalah analisis evaluasi sistem riset scalping otomatis berdasarkan data di atas:
+Berikut adalah analisis evaluasi riset scalping otomatis berdasarkan data yang tersedia:
 
-### 1. Evaluasi Profit vs Rugi
-* **Performa Keseluruhan:** Meskipun tingkat kemenangan (*win rate*) cukup tinggi di angka **62.6%** (77 WIN / 46 LOSS), net profit keseluruhan masih bernilai negatif **-$74.42**.
-* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat sebesar **$5.48**, namun terjadi erosi yang masif sebesar **$79.9** atau setara dengan **1458.03%** dari puncak, memicu rem tangan 30% aktif.
-* **Auto-Cut vs SL:** Kategori `RUGI_BESAR` mendominasi dengan 38 kejadian, jauh melampaui `RUGI_KECIL` (8 kejadian). Besarnya nominal saat terkena *Stop Loss* (SL Hit) menggerus akumulasi profit kecil dari *auto-cut*, menunjukkan bahwa *Risk-to-Reward Ratio* tidak seimbang di mana kerugian per trade jauh lebih besar daripada keuntungan per trade.
+**1. Evaluasi Profit vs Rugi**
+*   **Performa Keseluruhan:** Meskipun tingkat kemenangan (*win rate*) cukup tinggi di angka 62.6% (77 win dari 123 trade), performa bersih secara finansial mengalami kerugian sebesar **-$74.42**.
+*   **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat pada $5.48, namun mengalami erosi yang sangat masif sebesar **1,458.03%** (-$79.9), yang memicu aktifnya fitur pengaman "rem tangan 30%".
+*   **Auto-Cut vs SL:** Mekanisme *auto-cut* profit (10-15%) berhasil mengamankan banyak posisi kecil hingga menengah, namun dominasi kerugian besar (*RUGI_BESAR* sebanyak 38 trade) yang terkena *Stop Loss* (SL) menggerus seluruh akumulasi keuntungan. Besarnya nominal SL jauh mendominasi dibandingkan rata-rata profit per trade.
 
-### 2. Evaluasi Durasi Tahan
-* **Ke TP (Take Profit):** Rata-rata durasi mencapai **13.19 menit**, menunjukkan bahwa target profit membutuhkan waktu lebih lama untuk tercapai secara alami.
-* **Ke SL (Stop Loss):** Rata-rata durasi ke SL adalah **9.38 menit**, yang mengindikasikan posisi rugi cenderung dibiarkan terlalu lama sebelum akhirnya terkena batasan risiko maksimal.
-* **Auto-Cut (Tanpa TP/SL):** Rata-rata durasi sangat cepat yaitu **2.9 menit**. Ini menunjukkan efektivitas fitur potong profit/rugi cepat, namun belum mampu menyelamatkan akun dari trade berdurasi menengah yang berujung pada SL besar.
+**2. Evaluasi Durasi Tahan**
+*   **Ke TP:** Rata-rata durasi posisi menuju *Take Profit* adalah **13.19 menit**, menunjukkan posisi yang membutuhkan waktu sedikit lebih lama untuk matang.
+*   **Ke SL:** Rata-rata durasi posisi sebelum kena *Stop Loss* adalah **9.38 menit**. Durasi ini mengindikasikan bahwa posisi yang salah arah cenderung dibiarkan terlalu lama sebelum terpotong oleh sistem proteksi.
+*   **Auto-Cut Tanpa TP/SL:** Rata-rata durasi sangat cepat di angka **2.9 menit**, membuktikan bahwa sistem *auto-cut* bekerja cukup responsif dalam memangkas posisi yang tidak stabil.
 
-### 3. Evaluasi Blok 10 Entry & Pola Kesalahan (*Error Memory*)
-* **Performa Per Blok:** Blok awal (misal Entry #31-#50 dan #101-#110) sangat produktif dan menghasilkan profit bersih. Namun, penurunan performa drastis terlihat pada blok-blok akhir (khususnya #61-#70 dan #121-#123) yang mencatatkan kerugian signifikan (misal blok terakhir net -$24.44).
-* **Pola Kesalahan:** Berdasarkan `error_memory`, masalah utama terkonsentrasi pada `rugi_skor_tinggi_ge_75` sebanyak 37 kali dan `rugi_tahan_lama_ge_10_menit` sebanyak 10 kali. Sistem kerap masuk pada sinyal dengan skor tinggi (di atas 75) namun tetap berujung rugi besar karena durasi holding yang terlalu lama pada kondisi volatilitas XAUUSD.
+**3. Evaluasi Blok 10 Entry & Pola Kesalahan**
+*   **Blok 10 Entry:** Performa sangat fluktuatif. Blok awal hingga tengah sempat mencatatkan hasil positif (misal: Entry #31-#50), namun mengalami degradasi parah pada blok-blok selanjutnya (terutama Entry #61-#70 dan #121-#123) di mana rentetan *loss* mendominasi dan menghasilkan *drawdown* yang dalam.
+*   **Pola Kesalahan (*Error Memory*):** Dominasi kesalahan terbesar adalah kategori `rugi_skor_tinggi_ge_75` (tercatat 37 kali) dan `rugi_tahan_lama_ge_10_menit` (10 kali). Ini menunjukkan kelemahan di mana sinyal dengan skor tinggi (di atas 75) masih rentan berbalik arah, dan posisi rugi yang ditahan lebih dari 10 menit berujung pada kerugian maksimal (SL).
 
-### 4. Saran Penyetelan Parameter Konkret
-1. **Perketat Rasio Risiko (Risk-to-Reward):** Turunkan batas maksimal kerugian (*SL*) atau perketat *Trailing Stop* agar nominal `RUGI_BESAR` tidak melebihi rata-rata `UNTUNG_BESAR`/`CUT_UNTUNG`.
-2. **Batasan Durasi Maksimal (*Time-based Stop*):** Tambahkan aturan *auto-cut* paksa jika posisi terbuka melebihi 7–8 menit tanpa kejelasan arah, guna memutus pola `rugi_tahan_lama_ge_10_menit`.
-3. **Optimasi Filter Skor Tinggi:** Evaluasi ulang indikator pembentuk `score_m5` dan `score_m15`. Sinyal dengan skor $\ge 75$ terbukti masih menyumbang loss besar, sehingga perlu penambahan konfirmasi volatilitas (misalnya filter ATR yang lebih ketat atau penyesuaian jarak *threshold*).
+**4. Saran Penyetelan Parameter Konkret**
+1.  **Perketat & Percepat Cut Loss (Time-based & Price-based SL):** Turunkan batas maksimal durasi tahan rugi dari 10 menit menjadi maksimal 5 menit untuk mencegah kerugian besar (*RUGI_BESAR*). Jika posisi tidak kunjung bergerak sesuai arah dalam waktu singkat, lakukan *force cut*.
+2.  **Validasi Ulang Skor Tinggi (>75):** Karena kategori `rugi_skor_tinggi_ge_75` mendominasi kesalahan, tingkatkan syarat konfirmasi (misalnya memperketat filter M15 atau menaikkan `min_probabilitas` dari 63 ke 68-70) untuk menyaring sinyal palsu pada instrumen XAUUSD.
+3.  **Optimasi Jarak ATR & Rasio Risiko:** Lebarkan sedikit jarak *Stop Loss* berbasis ATR atau perketat *Trailing Stop* lebih awal saat profit mulai terbentuk agar erosi profit tidak mencapai >1000% dari *peak profit*.
