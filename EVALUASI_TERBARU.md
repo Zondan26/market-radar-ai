@@ -1,5 +1,5 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-22 07:53:54 WIB
+- **Diperbarui:** 2026-12-22 14:11:42 WIB
 - **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
@@ -42,23 +42,14 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut analisis singkat, padat, dan tuntas berdasarkan data evaluasi sistem *scalping* otomatis:
+Berikut adalah evaluasi ringkas, padat, dan tuntas atas performa riset scalping otomatis:
 
 ### 1. Evaluasi Profit vs Rugi
-* **Kinerja Keseluruhan:** Meskipun *Win Rate* tergolong baik di angka **62.6%** (77 Win dari 123 Trade), net PnL masih bernilai negatif **-$74.42**.
-* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat sangat rendah di **$5.48**, namun mengalami erosi masif sebesar **$79.9** atau setara dengan **1458.03%**. Hal ini mengindikasikan bahwa profit kecil yang terkumpul habis tergerus oleh *drawdown* yang dalam.
-* **Auto-Cut vs SL:** Mekanisme *auto-cut* profit belum efektif melindungi akumulasi saldo karena jumlah `RUGI_BESAR` (38 trade) mendominasi kerugian dibandingkan `RUGI_KECIL` (8 trade), menunjukkan bahwa saat posisi salah arah, sistem membiarkannya mengenai *Stop Loss* (SL) yang besar alih-alih dipangkas lebih awal.
+*   **Performa Keseluruhan:** Dari 123 *trade*, sistem mencatatkan Win Rate yang cukup baik di angka **62.6%** (77 WIN / 46 LOSS), namun secara finansial mengalami kerugian bersih (**Net PnL -$74.42**). 
+*   **Puncak & Erosi Profit:** *Peak profit* tercatat di **$5.48**, namun mengalami erosi masif sebesar **$79.9** atau setara dengan **1458.03%** dari puncaknya. 
+*   **Auto-Cut vs SL:** Mekanisme *auto-cut* (seperti `PROFIT_CUT_10_15_PCT` dan `ADX_HIGH_30PCT_PROFIT_CUT`) efektif mengamankan profit kecil hingga sedang. Namun, ketika posisi salah arah, *Stop Loss* (SL) yang terkena berukuran jauh lebih besar (kategori `RUGI_BESAR` mendominasi hingga 38 *trade*), sehingga menghapus seluruh akumulasi profit dari *win streak*.
 
 ### 2. Evaluasi Durasi Tahan (TP, SL, Auto-Cut)
-* **Ke Auto-Cut (Tanpa TP/SL):** Rata-rata **2.9 menit** (paling cepat dan ideal untuk scalping).
-* **Ke SL:** Rata-rata **9.38 menit** (cukup cepat, namun pada beberapa trade akhir melonjak hingga >35 menit seperti pada Entry #122 dan #123 yang berujung kerugian besar).
-* **Ke TP:** Rata-rata **13.19 menit** (durasi paling lama, menunjukkan target TP terlalu ambisius untuk karakteristik volatilitas M5+M15 saat ini).
-
-### 3. Evaluasi Blok 10 Entry & Pola Kesalahan (`error_memory`)
-* **Blok Entry:** Kinerja sangat tidak konsisten. Blok awal sempat dominan untung (misal: Entry #101-#110 net +$35.42), namun memburuk drastis pada blok akhir (#111-#123) akibat rentetan *SL hit* beruntun.
-* **Pola Kesalahan:** Berdasarkan `error_memory`, masalah utama terkonsentrasi pada **`rugi_skor_tinggi_ge_75` (37x)** dan **`rugi_tahan_lama_ge_10_menit` (10x)**. Sistem sering masuk posisi dengan skor validasi tinggi (75+) namun tetap berbalik arah dan dibiarkan terlalu lama di zona merah.
-
-### 4. Saran Penyetelan Parameter Konkret
-1. **Perketat Filter Trailing / Auto-Cut Rugi (*Stop Loss* Dinamis):** Aktifkan pemangkasan rugi otomatis (*cut loss*) sebelum menyentuh batas SL penuh apabila durasi floating minus melewati 5 menit, guna memotong dominasi `RUGI_BESAR`.
-2. **Optimasi Target TP dan Durasi:** Turunkan ekspektasi waktu TP dengan memperketat rasio *Smart Early TP* (misal menaikkan `min_rasio_early_tp` atau mempersempit target *pip*) agar durasi tahan ke TP tidak melebihi 10 menit.
-3. **Evaluasi Ulang Ambang Skor (Score M5/M15):** Karena kategori `rugi_skor_tinggi_ge_75` mendominasi, naikkan standar minimum probabilitas/skor dari 63% menjadi minimal 70-75% untuk menyaring sinyal palsu pada instrumen XAUUSD.
+*   **Ke TP:** Rata-rata durasi ke TP adalah **13.19 menit**, menunjukkan target profit cukup realistis tercapai dalam tempo menengah.
+*   **Ke SL:** Rata-rata durasi ke SL adalah **9.38 menit**. Durasi ini mengindikasikan bahwa posisi yang berbalik arah dibiarkan terlalu lama sebelum menyentuh batas risiko maksimal.
+*   **Auto-Cut:** Rata-rata durasi *auto-cut* sangat cepat, yakni **2.9 menit**,
