@@ -1,8 +1,8 @@
 {
-  "updated_wib": "2026-12-23 21:31:20 WIB",
+  "updated_wib": "2026-12-24 03:20:09 WIB",
   "koneksi_gemini": {
     "status": "TERSAMBUNG",
-    "keterangan": "Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest]."
+    "keterangan": "Berhasil terhubung ke Gemini API (models/gemini-flash-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest]."
   },
   "statistik": {
     "total_trade": 123,
@@ -44,9 +44,9 @@
     },
     "catatan_pembelajaran": [
       "Sistem memori kesalahan diinisialisasi; akan mencatat pola rugi berulang dari tiap evaluasi.",
-      "[2026-12-23 21:31:20 WIB] Trade=123, Net=$-74.42 (Peak=$5.48, Erosi=1458.03%), StreakRugi=1, PolaRugiTerbanyak=rugi_skor_tinggi_ge_75 (37x)."
+      "[2026-12-24 03:20:09 WIB] Trade=123, Net=$-74.42 (Peak=$5.48, Erosi=1458.03%), StreakRugi=1, PolaRugiTerbanyak=rugi_skor_tinggi_ge_75 (37x)."
     ],
-    "terakhir_update_wib": "2026-12-23 21:31:20 WIB"
+    "terakhir_update_wib": "2026-12-24 03:20:09 WIB"
   },
   "evaluasi_tiap_10_entry": [
     {
@@ -168,7 +168,7 @@
     }
   ],
   "perintah_aktif": {
-    "updated_wib": "2026-12-23 21:31:20 WIB",
+    "updated_wib": "2026-12-24 03:20:09 WIB",
     "mode_trading": "CAUTIOUS",
     "alasan_arahan": "Cut profit 10%-15% | Entry terbuka selama sinyal candle memenuhi | Jeda 1 jam bila saldo turun >=10% puncak | Mode CAUTIOUS (Entry #111 - #120: $-7.78, Net=$-74.42, RugiBesar=38): min peluang 63%, ATR 0.35.",
     "min_probabilitas": 63,
@@ -1910,5 +1910,5 @@
       "kategori": "RUGI_BESAR"
     }
   ],
-  "ai_analisis": "Berikut adalah analisis evaluasi riset scalping otomatis yang ringkas, padat, dan tuntas:\n\n### 1. Evaluasi Profit vs Rugi\n* **Kinerja Keseluruhan:** Meskipun tingkat kemenangan (*win rate*) cukup baik di angka **62.6%** (77 Win dari 123 Trade), sistem mencatatkan net profit negatif sebesar **-$74.42**. \n* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat di **$5.48**, namun terjadi erosi yang sangat masif sebesar **1,458.03%** (-$79.9) akibat akumulasi kerugian besar.\n* **Auto-Cut vs SL:** Kategori `RUGI_BESAR` mendominasi dengan 38 kejadian, jauh mengungguli `RUGI_KECIL` (8 kejadian). Ini menunjukkan bahwa mekanisme *Stop Loss* (SL) jauh lebih sering menjebol modal ketimbang penyelamatan *auto-cut*, di mana posisi rugi dibiarkan terseret hingga mengenai batas SL yang terlalu lebar untuk gaya scalping.\n\n### 2. Evaluasi Durasi Tahan\n* **Auto-Cut Tanpa TP/SL:** Rata-rata durasi tercepat adalah **2.9 menit**, menunjukkan bahwa sistem cukup efektif melakukan intervensi cepat pada kondisi tertentu.\n* **Ke SL:** Rata-rata durasi menuju SL adalah **9.38 menit**. Durasi ini terlalu lama untuk ukuran scalping M5, mengindikasikan adanya indikasi \"harapan palsu\" (menahan posisi rugi terlalu lama dengan harapan berbalik arah).\n* **Ke TP:** Rata-rata durasi menuju TP adalah **13.19 menit**, yang juga cukup lambat dan rentan terkena pembalikan arah pasar (*reversal*).\n\n### 3. Evaluasi Blok 10 Entry & Pola Kesalahan\n* **Performa Blok:** Performa sistem tidak konsisten. Blok awal hingga tengah sempat mencatat hasil positif (misal: Entry #101-#110 profit $35.42), namun performa anjlok drastis pada blok-blok akhir, seperti Entry #121-#123 yang mencatat rugi -$24.44 dengan durasi membengkak hingga 24 menit.\n* **Pola Kesalahan (*Error Memory*):** Dominasi kesalahan terbesar tercatat pada kategori `rugi_skor_tinggi_ge_75` sebanyak **37 kali** dan `rugi_tahan_lama_ge_10_menit` sebanyak **10 kali**. Artinya, skor sinyal tinggi (di atas 75) tidak menjamin akurasi jika momentum tren sudah melemah, dan posisi yang bertahan >10 menit hampir selalu berujung pada kerugian besar.\n\n### 4. Saran Penyetelan Parameter Konkret\n1. **Perketat Batas Waktu Hold (*Max Holding Time*):** Batasi maksimal durasi posisi terbuka hingga **5 menit** saja. Jika dalam 5 menit posisi belum mencapai TP atau cut profit, wajibkan sistem melakukan *forced close* untuk menghindari lonjakan durasi yang memicu `RUGI_BESAR`.\n2. **Naikkan Ambang Batas Skor Minimal (*Min Probability*):** Ubah `min_probabilitas` dari 63 menjadi **75-80**, serta wajibkan konfirmasi tren yang lebih ketat pada timeframe M15 guna meredam tingginya kasus `rugi_skor_tinggi_ge_75`.\n3. **Perketat Jarak Cut Profit & SL:** Perkecil rentang *Stop Loss* harian dan sesuaikan target *cut profit* agar rasio *Risk to Reward* (RRR) lebih seimbang, mengingat saat ini satu kali *Loss* besar mampu menghapus hasil dari 4-5 kali *Win*."
+  "ai_analisis": "Berikut adalah analisis evaluasi riset scalping otomatis berdasarkan data performa yang disajikan:\n\n---\n\n### 1. Evaluasi Profit vs. Rugi\n* **Anomali Win Rate vs. Realisasi Saldo:** Win rate tercatat cukup tinggi di angka **62.6%** (77 menang, 46 kalah), namun mencetak kerugian bersih **"
 }

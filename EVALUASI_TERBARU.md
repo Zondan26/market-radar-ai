@@ -1,6 +1,6 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-23 21:31:20 WIB
-- **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
+- **Diperbarui:** 2026-12-24 03:20:09 WIB
+- **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
 ## Perintah Aktif untuk MT5 (`strategy_command.json`)
@@ -42,23 +42,9 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut adalah analisis evaluasi riset scalping otomatis yang ringkas, padat, dan tuntas:
+Berikut adalah analisis evaluasi riset scalping otomatis berdasarkan data performa yang disajikan:
 
-### 1. Evaluasi Profit vs Rugi
-* **Kinerja Keseluruhan:** Meskipun tingkat kemenangan (*win rate*) cukup baik di angka **62.6%** (77 Win dari 123 Trade), sistem mencatatkan net profit negatif sebesar **-$74.42**. 
-* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat di **$5.48**, namun terjadi erosi yang sangat masif sebesar **1,458.03%** (-$79.9) akibat akumulasi kerugian besar.
-* **Auto-Cut vs SL:** Kategori `RUGI_BESAR` mendominasi dengan 38 kejadian, jauh mengungguli `RUGI_KECIL` (8 kejadian). Ini menunjukkan bahwa mekanisme *Stop Loss* (SL) jauh lebih sering menjebol modal ketimbang penyelamatan *auto-cut*, di mana posisi rugi dibiarkan terseret hingga mengenai batas SL yang terlalu lebar untuk gaya scalping.
+---
 
-### 2. Evaluasi Durasi Tahan
-* **Auto-Cut Tanpa TP/SL:** Rata-rata durasi tercepat adalah **2.9 menit**, menunjukkan bahwa sistem cukup efektif melakukan intervensi cepat pada kondisi tertentu.
-* **Ke SL:** Rata-rata durasi menuju SL adalah **9.38 menit**. Durasi ini terlalu lama untuk ukuran scalping M5, mengindikasikan adanya indikasi "harapan palsu" (menahan posisi rugi terlalu lama dengan harapan berbalik arah).
-* **Ke TP:** Rata-rata durasi menuju TP adalah **13.19 menit**, yang juga cukup lambat dan rentan terkena pembalikan arah pasar (*reversal*).
-
-### 3. Evaluasi Blok 10 Entry & Pola Kesalahan
-* **Performa Blok:** Performa sistem tidak konsisten. Blok awal hingga tengah sempat mencatat hasil positif (misal: Entry #101-#110 profit $35.42), namun performa anjlok drastis pada blok-blok akhir, seperti Entry #121-#123 yang mencatat rugi -$24.44 dengan durasi membengkak hingga 24 menit.
-* **Pola Kesalahan (*Error Memory*):** Dominasi kesalahan terbesar tercatat pada kategori `rugi_skor_tinggi_ge_75` sebanyak **37 kali** dan `rugi_tahan_lama_ge_10_menit` sebanyak **10 kali**. Artinya, skor sinyal tinggi (di atas 75) tidak menjamin akurasi jika momentum tren sudah melemah, dan posisi yang bertahan >10 menit hampir selalu berujung pada kerugian besar.
-
-### 4. Saran Penyetelan Parameter Konkret
-1. **Perketat Batas Waktu Hold (*Max Holding Time*):** Batasi maksimal durasi posisi terbuka hingga **5 menit** saja. Jika dalam 5 menit posisi belum mencapai TP atau cut profit, wajibkan sistem melakukan *forced close* untuk menghindari lonjakan durasi yang memicu `RUGI_BESAR`.
-2. **Naikkan Ambang Batas Skor Minimal (*Min Probability*):** Ubah `min_probabilitas` dari 63 menjadi **75-80**, serta wajibkan konfirmasi tren yang lebih ketat pada timeframe M15 guna meredam tingginya kasus `rugi_skor_tinggi_ge_75`.
-3. **Perketat Jarak Cut Profit & SL:** Perkecil rentang *Stop Loss* harian dan sesuaikan target *cut profit* agar rasio *Risk to Reward* (RRR) lebih seimbang, mengingat saat ini satu kali *Loss* besar mampu menghapus hasil dari 4-5 kali *Win*.
+### 1. Evaluasi Profit vs. Rugi
+* **Anomali Win Rate vs. Realisasi Saldo:** Win rate tercatat cukup tinggi di angka **62.6%** (77 menang, 46 kalah), namun mencetak kerugian bersih **
