@@ -1,5 +1,5 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-25 21:25:49 WIB
+- **Diperbarui:** 2026-12-26 02:58:46 WIB
 - **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
@@ -42,22 +42,7 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut adalah analisis evaluasi riset scalping otomatis berdasarkan data:
+Berikut adalah analisis evaluasi riset scalping otomatis secara singkat, padat, dan tuntas:
 
-**1. Evaluasi Profit vs Rugi**
-*   **Performa:** Dari 123 *trade*, tingkat kemenangan (*win rate*) cukup baik di angka 62.6% (77 WIN / 46 LOSS). Namun, secara finansial menghasilkan *net profit* negatif sebesar **-$74.42**.
-*   **Peak & Erosi:** Puncak profit (*peak profit*) tercatat sangat rendah di $5.48 dengan tingkat erosi yang masif sebesar **1,458.03%** ($79.9), memicu aktifnya rem tangan 30%.
-*   **Auto-Cut vs SL:** Kategori kerugian didominasi oleh **RUGI_BESAR (38 trade)** akibat tersangkut *Stop Loss* (SL) dengan nominal besar per trade (-$11 s/d -$14), jauh menggerus akumulasi profit kecil dari *auto-cut*.
-
-**2. Evaluasi Durasi Tahan**
-*   Rata-rata durasi menuju TP adalah **13.19 menit** dan SL **9.38 menit**, sedangkan *auto-cut* tanpa TP/SL jauh lebih cepat di **2.9 menit**. 
-*   *Trade* yang kalah di akhir sesi (seperti entry #122 dan #123) menunjukkan durasi tahan yang berbahaya (>35 menit), mengindikasikan sistem gagal memotong kerugian lebih awal saat arah tren berubah.
-
-**3. Evaluasi Blok 10 Entry & Pola Kesalahan**
-*   **Blok Entry:** Performa sangat fluktuatif. Blok awal (#31-#50) sangat profitabel, namun performa merosot tajam pada blok akhir (#61 hingga #123), terutama blok penutup (#121-#123) yang mencatat rugi besar dan durasi panjang.
-*   **Error Memory:** Dominasi kesalahan tercatat pada kategori `rugi_skor_tinggi_ge_75` (37 kejadian). Ironisnya, sistem sering masuk posisi dengan skor tinggi (skor M5/M15 80-100) namun tetap berujung pada SL besar karena volatilitas XAUUSD.
-
-**4. Saran Penyetelan Parameter Konkret**
-1.  **Perketat Risk-to-Reward (R:R) & Maksimal SL:** Batasi besaran kerugian per *trade* (maksimal setara dengan target *auto-cut* profit 10-15%) agar 1 kali kena SL tidak menghapus 3-4 kali profit *auto-cut*.
-2.  **Kurangi Durasi Maksimal Hold (*Time-based Stop*):** Tambahkan aturan *auto-cut* berbasis waktu (misal: jika posisi tidak bergerak ke target dalam 7-10 menit, wajib tutup) untuk mencegah kasus *holding* >35 menit yang berujung `RUGI_BESAR`.
-3.  **Evaluasi Ulang Filter Skor Tinggi:** Karena mayoritas rugi terjadi pada skor $\ge 75$, tingkatkan ambang batas probabilitas minimum (`min_probabilitas`) dari 63% menjadi >70% dan pastikan konfirmasi arah tren M15 lebih ketat pada XAUUSD.
+### 1. Evaluasi Profit vs Rugi
+* **Performa Keseluruhan:** Meskipun *win

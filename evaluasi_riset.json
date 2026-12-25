@@ -1,5 +1,5 @@
 {
-  "updated_wib": "2026-12-25 21:25:49 WIB",
+  "updated_wib": "2026-12-26 02:58:46 WIB",
   "koneksi_gemini": {
     "status": "TERSAMBUNG",
     "keterangan": "Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest]."
@@ -44,9 +44,9 @@
     },
     "catatan_pembelajaran": [
       "Sistem memori kesalahan diinisialisasi; akan mencatat pola rugi berulang dari tiap evaluasi.",
-      "[2026-12-25 21:25:49 WIB] Trade=123, Net=$-74.42 (Peak=$5.48, Erosi=1458.03%), StreakRugi=1, PolaRugiTerbanyak=rugi_skor_tinggi_ge_75 (37x)."
+      "[2026-12-26 02:58:46 WIB] Trade=123, Net=$-74.42 (Peak=$5.48, Erosi=1458.03%), StreakRugi=1, PolaRugiTerbanyak=rugi_skor_tinggi_ge_75 (37x)."
     ],
-    "terakhir_update_wib": "2026-12-25 21:25:49 WIB"
+    "terakhir_update_wib": "2026-12-26 02:58:46 WIB"
   },
   "evaluasi_tiap_10_entry": [
     {
@@ -168,7 +168,7 @@
     }
   ],
   "perintah_aktif": {
-    "updated_wib": "2026-12-25 21:25:49 WIB",
+    "updated_wib": "2026-12-26 02:58:46 WIB",
     "mode_trading": "CAUTIOUS",
     "alasan_arahan": "Cut profit 10%-15% | Entry terbuka selama sinyal candle memenuhi | Jeda 1 jam bila saldo turun >=10% puncak | Mode CAUTIOUS (Entry #111 - #120: $-7.78, Net=$-74.42, RugiBesar=38): min peluang 63%, ATR 0.35.",
     "min_probabilitas": 63,
@@ -1910,5 +1910,5 @@
       "kategori": "RUGI_BESAR"
     }
   ],
-  "ai_analisis": "Berikut adalah analisis evaluasi riset scalping otomatis berdasarkan data:\n\n**1. Evaluasi Profit vs Rugi**\n*   **Performa:** Dari 123 *trade*, tingkat kemenangan (*win rate*) cukup baik di angka 62.6% (77 WIN / 46 LOSS). Namun, secara finansial menghasilkan *net profit* negatif sebesar **-$74.42**.\n*   **Peak & Erosi:** Puncak profit (*peak profit*) tercatat sangat rendah di $5.48 dengan tingkat erosi yang masif sebesar **1,458.03%** ($79.9), memicu aktifnya rem tangan 30%.\n*   **Auto-Cut vs SL:** Kategori kerugian didominasi oleh **RUGI_BESAR (38 trade)** akibat tersangkut *Stop Loss* (SL) dengan nominal besar per trade (-$11 s/d -$14), jauh menggerus akumulasi profit kecil dari *auto-cut*.\n\n**2. Evaluasi Durasi Tahan**\n*   Rata-rata durasi menuju TP adalah **13.19 menit** dan SL **9.38 menit**, sedangkan *auto-cut* tanpa TP/SL jauh lebih cepat di **2.9 menit**. \n*   *Trade* yang kalah di akhir sesi (seperti entry #122 dan #123) menunjukkan durasi tahan yang berbahaya (>35 menit), mengindikasikan sistem gagal memotong kerugian lebih awal saat arah tren berubah.\n\n**3. Evaluasi Blok 10 Entry & Pola Kesalahan**\n*   **Blok Entry:** Performa sangat fluktuatif. Blok awal (#31-#50) sangat profitabel, namun performa merosot tajam pada blok akhir (#61 hingga #123), terutama blok penutup (#121-#123) yang mencatat rugi besar dan durasi panjang.\n*   **Error Memory:** Dominasi kesalahan tercatat pada kategori `rugi_skor_tinggi_ge_75` (37 kejadian). Ironisnya, sistem sering masuk posisi dengan skor tinggi (skor M5/M15 80-100) namun tetap berujung pada SL besar karena volatilitas XAUUSD.\n\n**4. Saran Penyetelan Parameter Konkret**\n1.  **Perketat Risk-to-Reward (R:R) & Maksimal SL:** Batasi besaran kerugian per *trade* (maksimal setara dengan target *auto-cut* profit 10-15%) agar 1 kali kena SL tidak menghapus 3-4 kali profit *auto-cut*.\n2.  **Kurangi Durasi Maksimal Hold (*Time-based Stop*):** Tambahkan aturan *auto-cut* berbasis waktu (misal: jika posisi tidak bergerak ke target dalam 7-10 menit, wajib tutup) untuk mencegah kasus *holding* >35 menit yang berujung `RUGI_BESAR`.\n3.  **Evaluasi Ulang Filter Skor Tinggi:** Karena mayoritas rugi terjadi pada skor $\\ge 75$, tingkatkan ambang batas probabilitas minimum (`min_probabilitas`) dari 63% menjadi >70% dan pastikan konfirmasi arah tren M15 lebih ketat pada XAUUSD."
+  "ai_analisis": "Berikut adalah analisis evaluasi riset scalping otomatis secara singkat, padat, dan tuntas:\n\n### 1. Evaluasi Profit vs Rugi\n* **Performa Keseluruhan:** Meskipun *win"
 }
