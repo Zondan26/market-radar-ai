@@ -1,5 +1,5 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-26 10:53:38 WIB
+- **Diperbarui:** 2026-12-26 17:44:35 WIB
 - **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
@@ -42,23 +42,12 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut adalah analisis singkat, padat, dan tuntas berdasarkan data evaluasi riset scalping otomatis:
+Berikut adalah evaluasi singkat, padat, dan tuntas dari sistem *scalping* otomatis:
 
 ### 1. Evaluasi Profit vs Rugi
-* **Kinerja Keseluruhan:** Meskipun Win Rate cukup tinggi di angka **62.6%** (77 Win vs 46 Loss), net profit keseluruhan masih bernilai negatif **-$74.42**.
-* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat di **$5.48**, namun mengalami erosi parah sebesar **$79.9** atau setara dengan **1458.03%**. Hal ini menunjukkan sistem gagal mengamankan profit kumulatif secara konsisten.
-* **Auto-Cut vs SL:** Kategori `RUGI_BESAR` mendominasi dengan 38 kejadian (berbanding 38 cut untung tidak stabil). Besarnya nominal kerugian saat *Stop Loss (SL) hit* jauh menggerus hasil dari posisi menang, memperlihatkan ketidakseimbangan rasio *Risk-to-Reward*.
+* **Kinerja Keseluruhan:** Meskipun *Win Rate* cukup baik di angka **62.6%** (77 WIN / 46 LOSS), sistem mencatatkan *Net Profit* negatif **-$74.42**. Ini terjadi karena ukuran kerugian (*Rugi Besar* 38 trade) jauh lebih mendominasi dibanding keuntungan.
+* **Puncak Profit & Erosi:** Puncak profit (*Peak Profit*) tercatat sebesar **+$5.48**, namun mengalami erosi masif sebesar **-$79.9** atau setara dengan **1458.03%** dari puncak akibat akumulasi posisi loss yang menembus batas.
+* **Auto-Cut vs SL:** Mekanisme *Auto-Cut* (tercatat via *BASKET_PROFIT_CUT* / *PROFIT_CUT_10_15_PCT*) efektif mengamankan profit kecil secara cepat (rata-rata 2.9 menit), namun ketika harga berbalik arah, sistem gagal mencegah *Stop Loss* (SL) yang berukuran besar (`RUGI_BESAR` mendominasi kategori rugi).
 
-### 2. Evaluasi Durasi Tahan
-* **Ke TP (Take Profit):** Rata-rata durasi **13.19 menit**, menunjukkan posisi profit membutuhkan waktu lebih lama untuk mencapai target secara alami.
-* **Ke SL (Stop Loss):** Rata-rata durasi **9.38 menit**, menandakan posisi rugi sering kali dibiarkan berlama-lama hingga batas SL tercapai.
-* **Auto-Cut (Tanpa TP/SL):** Rata-rata durasi sangat cepat, yakni **2.9 menit**. Ini efektif memotong posisi lebih awal namun belum diimbangi dengan proteksi *trailing stop* yang memadai pada volatilitas tinggi.
-
-### 3. Evaluasi Blok 10 Entry & Pola Kesalahan (`error_memory`)
-* **Blok Entry:** Kinerja sangat fluktuatif. Blok awal (#31-#50) dan blok tertentu (#101-#110) sangat produktif dan menghasilkan profit bersih. Namun, pada blok-blok akhir (#61-#90 dan #111-#123), performa merosot tajam menjadi negatif akibat peningkatan durasi tahan dan lonjakan loss.
-* **Pola Kesalahan:** Berdasarkan *error_memory*, kesalahan terbesar terkonsentrasi pada **`rugi_skor_tinggi_ge_75` (37x)** dan **`rugi_tahan_lama_ge_10_menit` (10x)**. Ini mengindikasikan bahwa sinyal dengan skor tinggi (>75) tidak menjamin keakuratan di kondisi market tertentu, dan membiarkan posisi >10 menit berisiko tinggi memicu kerugian besar.
-
-### 4. Saran Penyetelan Parameter Konkret
-1. **Perketat Sinyal & Batasi Durasi (Time-based Stop):** Naikkan ambang batas minimal probabilitas dari 63% menjadi **68-70%** dan terapkan *max holding time* otomatis (misal: cut otomatis jika posisi tidak ke mana-mana dalam waktu **7-8 menit**) untuk menghindari jebakan durasi lama.
-2. **Optimalkan Rasio Risk-to-Reward (Perketat SL):** Pangkas jarak SL atau perkecil persentase *max_rugi_saldo_persen* serta sesuaikan ATR (turunkan dari 0.35) agar nominal kerugian per trade (`RUGI_BESAR`) tidak lebih besar daripada rata-rata *cut profit* 10%-15%.
-3. **Agresifkan *Trailing Profit* / Aktifkan Rem Tangan Lebih Cepat:** Karena erosi profit dari puncak mencapai >1400%, turunkan ambang aktivasi *balance_drop_pause_pct* atau perketat *smart_early_tp* agar profit kecil segera terkunci sebelum berbalik menjadi rugi.
+### 2. Evaluasi Durasi Tahan (TP, SL, Auto-Cut)
+* **Ke TP (Take Profit):** Rata-rata **13.19 menit**. Durasi ini relatif lama untuk ukuran *scalping* M5, menunjukkan sistem kerap menunggu target penuh alih
