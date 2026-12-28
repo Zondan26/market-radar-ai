@@ -1,5 +1,5 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-28 09:32:25 WIB
+- **Diperbarui:** 2026-12-28 17:38:29 WIB
 - **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
@@ -42,23 +42,23 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut adalah analisis evaluasi riset scalping otomatis (XAUUSD & EURUSD) secara singkat, padat, dan tuntas:
+Berikut adalah analisis evaluasi riset scalping otomatis (XAUUSD & EURUSD) yang ringkas, padat, dan tuntas:
 
-**1. Evaluasi Profit vs Rugi**
-* Performa keseluruhan mengalami kerugian bersih ($Nett Loss$) sebesar -$74.42 meskipun *win rate* secara statistik masih di angka 62.6% (77 win, 46 loss). 
-* Puncak profit (*peak profit*) tercatat tipis di $5.48, namun mengalami erosi yang sangat masif sebesar 1,458.03% (-$79.9) akibat dominannya kategori kerugian besar (*RUGI_BESAR* sebanyak 38 trade). 
-* Perbandingan *auto-cut* vs SL menunjukkan ketidakseimbangan rasio *risk-to-reward*: profit yang diamankan lewat *auto-cut* terlalu kecil untuk menutupi hantaman *Stop Loss* (SL) yang mendominasi kerugian nominal.
+### 1. Evaluasi Profit vs Rugi
+* **Performa Keseluruhan:** Meskipun tingkat kemenangan (*win rate*) cukup baik di angka **62.6%** (77 WIN / 46 LOSS), sistem mencatatkan **Net Profit negatif sebesar -$74.42**. Hal ini disebabkan oleh dominasi kategori `RUGI_BESAR` (38 trade) yang menggerus hasil dari kemenangan.
+* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat sebesar **$5.48**, namun mengalami erosi yang masif sebesar **$79.9** atau setara dengan **1458.03%**. Angka ini menunjukkan bahwa sistem gagal mengunci profit kecil dan membiarkan posisi pemenang berbalik arah menjadi kerugian besar.
+* **Auto-Cut vs SL:** Mekanisme *auto-cut* (`BASKET_PROFIT_CUT` / `PROFIT_CUT_10_15_PCT`) efektif mengamankan profit parsial, namun ketika tren berbalik, *Stop Loss* (SL) gagal membatasi risiko secara optimal sehingga menghasilkan loss absolut yang jauh lebih besar dibanding rata-rata profit per trade.
 
-**2. Evaluasi Durasi Tahan**
-* **Ke TP:** Rata-rata 13.19 menit, menunjukkan target profit wajar untuk timeframe M5+M15.
-* **Ke SL:** Rata-rata 9.38 menit, mengindikasikan posisi yang salah arah cenderung terseret cukup lama sebelum akhirnya terkena SL.
-* **Auto-cut (tanpa TP/SL):** Rata-rata sangat cepat di 2.9 menit, mencerminkan respons sistem yang agresif memangkas posisi demi menghindari volatilitas liar.
+### 2. Evaluasi Durasi Tahan (TP, SL, Auto-Cut)
+* **Ke TP:** Rata-rata durasi tercapai dalam **13.19 menit**, menunjukkan bahwa target profit membutuhkan waktu konfirmasi tren yang wajar untuk timeframe M5+M15.
+* **Ke SL:** Rata-rata durasi terkena SL adalah **9.38 menit**. Durasi ini mengindikasikan bahwa posisi yang salah arah sering kali ditahan terlalu lama sebelum akhirnya terseret menyentuh SL yang lebar.
+* **Auto-Cut Tanpa TP/SL:** Rata-rata durasi sangat cepat, yakni **2.9 menit**, yang menunjukkan efektivitas pemangkasan posisi cepat pada kondisi pasar yang tidak stabil.
 
-**3. Evaluasi Blok 10 Entry & Pola Kesalahan**
-* Performa per blok entry sangat fluktuatif; blok awal (#31-#50) sangat produktif, namun mengalami degradasi performa parah pada blok akhir (#61 hingga #123), terutama blok terakhir yang mencatat durasi tahan hingga 24.14 menit dengan hasil negatif besar.
-* Berdasarkan `error_memory`, pola kesalahan terbesar didominasi oleh `rugi_skor_tinggi_ge_75` (37x) dan `rugi_tahan_lama_ge_10_menit` (10x). Ini membuktikan bahwa skor sinyal tinggi (80-100) tidak menjamin keamanan jika tren berbalik melawan posisi *SELL*.
+### 3. Evaluasi Blok 10 Entry & Pola Kesalahan
+* **Blok Entry:** Performa sangat fluktuatif. Blok awal hingga tengah sempat mencatatkan hasil positif (contoh: Entry #31-#50), namun mengalami kemunduran drastis pada blok akhir (Entry #111-#123) dengan dominasi *net PnL* negatif dan durasi tahan yang melar hingga 24.14 menit (Entry #121-#123).
+* **Pola Kesalahan (`error_memory`):** Masalah utama terdeteksi pada kategori `rugi_skor_tinggi_ge_75` sebanyak **37 kejadian** dan `rugi_tahan_lama_ge_10_menit` sebanyak **10 kejadian**. Sistem keliru memberikan skor kepercayaan tinggi (>75) pada sinyal palsu di market XAUUSD, lalu menahan posisi rugi terlalu lama.
 
-**4. Saran Penyetelan Parameter Konkret**
-1. **Perketat Filter Volatilitas & Batas Durasi (`Max Holding Time`):** Turunkan batas waktu tahan maksimum posisi (misalnya cut otomatis jika posisi tidak bergerak ke arah profit dalam waktu >7 menit) untuk memotong potensi kerugian durasi panjang seperti yang terjadi pada entry #122 dan #123.
-2. **Revisi Algoritma Skor Sinyal (`min_probabilitas`):** Tingkatkan ambang batas probabilitas minimum di atas 65% dan wajibkan konfirmasi tren searah yang lebih kuat pada M15 untuk meredam anomali `rugi_skor_tinggi_ge_75`.
-3. **Optimasi Rasio *Risk-to-Reward* pada Cut Profit:** Lebarkan rentang *cut profit* dinamis atau sesuaikan jarak SL agar besaran nilai nominal saat terkena SL tidak jauh lebih besar dibanding saat mengamankan profit *auto-cut*.
+### 4. Saran Penyetelan Parameter Konkret
+1. **Perketat Filter Skor & Konfirmasi M15:** Naikkan batas `min_probabilitas` dari 63% menjadi **70%-75%** dan pastikan validasi `wajib_kompak_m15` lebih ketat untuk memangkas 37 kasus *rugi skor tinggi*.
+2. **Perketat Time-Based Stop (Time Stop):** Tambahkan aturan *hard time-stop* maksimal **7 menit** untuk posisi yang melayang di zona merah guna mencegah durasi tahan >10 menit yang memicu kerugian besar.
+3. **Optimasi Jarak SL & Trail Profit:** Perkecil *Risk-to-Reward Ratio* dengan memperketat SL harian/per-trade serta aktifkan *Trailing Stop* berbasis ATR yang lebih agresif untuk mengunci profit sebelum mengalami erosi 1400%+.
