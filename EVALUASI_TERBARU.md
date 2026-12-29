@@ -1,5 +1,5 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-29 18:51:20 WIB
+- **Diperbarui:** 2026-12-30 02:25:30 WIB
 - **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
@@ -42,23 +42,23 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut adalah analisis evaluasi riset scalping otomatis secara singkat, padat, dan tuntas:
+Berikut adalah evaluasi singkat, padat, dan tuntas dari sistem riset scalping otomatis:
 
-### 1. Evaluasi Profit vs Rugi
-* **Kinerja Keseluruhan:** Dari 123 total trade, tercatat *win rate* yang cukup baik sebesar 62.6% (77 win, 46 loss). Namun, *net profit* masih negatif di **-$74.42**.
-* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat sebesar **$5.48**, namun mengalami erosi masif sebesar **$79.9** atau setara dengan **1458.03%** dari puncak. Rem tangan 30% aktif untuk menekan risiko lanjutan.
-* **Auto-Cut vs SL:** Kategori *rugi besar* mendominasi (38 trade) dibandingkan *rugi kecil* (8 trade), menunjukkan bahwa mekanisme *Stop Loss* (SL) jauh lebih sering menjaring kerugian nominal besar dibandingkan pemotongan awal. Sebaliknya, mekanisme *auto-cut* profit (10%-15%) sukses mengamankan 24 trade dalam kategori *cut untung tidak stabil*.
+**1. Evaluasi Profit vs Rugi**
+*   **Performa Net:** Net profit berada di zona merah (`-$74.42`) dengan total 123 trade (Win Rate 62.6%, 77 Win, 46 Loss). 
+*   **Puncak Profit & Erosi:** Peak profit tercatat di `$5.48`, namun mengalami erosi masif sebesar `1458.03%` (`-$79.9`). 
+*   **Auto-Cut vs SL:** Fitur auto-cut (`PROFIT_CUT_10_15_PCT`) sering memicu cut profit tidak stabil (24 trade), tetapi gagal membendung kerugian besar saat tren berbalik. Dominasi 38 trade `RUGI_BESAR` menunjukkan bahwa *Stop Loss* (SL) memakan porsi kerugian yang lebih dalam dan merusak akumulasi profit kecil-menengah sebelumnya.
 
-### 2. Evaluasi Durasi Tahan (Holding Time)
-* **Ke TP:** Rata-rata durasi ke *Take Profit* (TP) adalah **13.19 menit**, menunjukkan TP tercapai dalam kerangka waktu scalping M5+M15 yang wajar.
-* **Ke SL:** Rata-rata durasi ke *Stop Loss* (SL) lebih cepat, yakni **9.38 menit**. Namun, pada beberapa trade akhir (seperti entry #122-#123), durasi membengkak hingga >35 menit sebelum terkena SL besar.
-* **Auto-Cut Tanpa TP/SL:** Rata-rata durasi sangat singkat, yakni **2.9 menit**, menunjukkan fungsi pemotongan darurat bekerja cepat saat kondisi pasar berbalik arah.
+**2. Evaluasi Durasi Tahan**
+*   **Ke TP:** Rata-rata durasi `13.19 menit`, menunjukkan TP cukup optimal ketika kondisi tren searah.
+*   **Ke SL:** Rata-rata durasi `9.38 menit`, mengindikasikan posisi rugi dibiarkan terlalu lama bertahan di pasar (terutama terlihat pada entry akhir yang mencapai >35 menit), melanggar prinsip dasar scalping cepat.
+*   **Auto-Cut:** Rata-rata durasi sangat cepat (`2.9 menit`), yang efektif memotong posisi bising namun belum mampu mengimbangi lebar jarak SL.
 
-### 3. Evaluasi Blok 10 Entry & Pola Kesalahan (`error_memory`)
-* **Blok Entry:** Kinerja sangat fluktuatif. Blok awal hingga tengah sempat mencatat performa impresif (misal: Entry #101-#110 untung $35.42 dengan win rate 100%), namun merosot tajam pada blok-blok akhir (Entry #61-#70 rugi -$26.55 dan Entry #121-#123 rugi -$24.44 dengan durasi membengkak).
-* **Pola Kesalahan:** Berdasarkan *error_memory*, kesalahan terbanyak terkonsentrasi pada kategori **`rugi_skor_tinggi_ge_75` (37x)** dan **`rugi_tahan_lama_ge_10_menit` (10x)**. Hal ini mengindikasikan sistem sering masuk pada sinyal dengan skor tinggi di atas kertas, namun gagal mengantisipasi pembalikan arah (reversal) ketika posisi ditahan terlalu lama (>10 menit).
+**3. Evaluasi Blok 10 Entry & Pola Kesalahan**
+*   **Blok Entry:** Performa sangat fluktuatif. Sempat stabil di Entry #31-#50 (profit konsisten), namun performa terjun bebas mulai blok Entry #51 hingga #123, di mana mayoritas blok ditutup dengan *net loss* yang dalam (puncak terburuk di blok #61-#70 dan akhir sesi).
+*   **Pola Kesalahan (`error_memory`):** Didominasi oleh kategori `rugi_skor_tinggi_ge_75` (37 kejadian) dan `rugi_tahan_lama_ge_10_menit` (10 kejadian). Artinya, sistem sering masuk pada sinyal dengan skor tinggi palsu dan gagal keluar lebih awal ketika volatilitas XAUUSD berbalik arah.
 
-### 4. Saran Penyetelan Parameter Konkret
-1. **Perketat Batas Waktu Hold (Max Holding Time):** Batasi durasi *floating* posisi maksimal 8–10 menit untuk mencegah kerugian membengkak akibat posisi yang dibiarkan terlalu lama (seperti kasus >35 menit pada entry akhir).
-2. **Naikkan Ambang Batas Probabilitas (`min_probabilitas`):** Mengingat dominasi rugi pada skor $\ge 75$, naikkan filter *min_probabilitas* dari 63% menjadi minimal 70% atau wajibkan konfirmasi tren yang lebih ketat pada timeframe M15 untuk memangkas sinyal palsu.
-3. **Optimasi Jarak ATR & Trailing Stop:** Sesuaikan parameter `jarak_tambah_atr` dan percepat aktivasi *trailing stop* atau *break-even stop* otomatis ketika profit menyentuh 5%-8%, guna mencegah erosi profit ekstrem dari *peak profit*.
+**4. Saran Penyetelan Parameter Konkret**
+1.  **Perketat Durasi Maksimum (Time-based Stop):** Tambahkan aturan * hard time stop* maksimal 5 menit untuk scalping M5. Jika posisi belum menyentuh TP/SL dalam 5 menit, lakukan auto-close untuk menghindari jebakan tren reversal yang memperbesar durasi rugi.
+2.  **Optimalkan Jarak Stop Loss (SL):** Persempit jarak SL atau tingkatkan sensitivitas *trailing stop* untuk XAUUSD guna mencegah kategori `RUGI_BESAR` menggerus saldo secara drastis.
+3.  **Tingkatkan Filter Skor & Konfirmasi M15:** Naikkan `min_probabilitas` dari 63% menjadi minimal 70-75% dan pastikan validasi `wajib_kompak_m15` lebih ketat untuk memangkas entri "skor tinggi" palsu yang berujung kerugian besar.
