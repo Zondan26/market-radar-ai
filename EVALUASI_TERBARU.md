@@ -1,5 +1,5 @@
 # Laporan Evaluasi Riset Scalping Otomatis
-- **Diperbarui:** 2026-12-31 04:34:15 WIB
+- **Diperbarui:** 2026-12-31 09:03:19 WIB
 - **Koneksi Gemini API:** `TERSAMBUNG` — Berhasil terhubung ke Gemini API (models/gemini-flash-lite-latest) | models=[models/gemini-2.5-flash-preview-tts, models/gemini-2.5-pro-preview-tts, models/gemma-4-26b-a4b-it, models/gemma-4-31b-it, models/gemini-flash-latest, models/gemini-flash-lite-latest].
 - **Total Entry:** 123 | **Win Rate:** 62.6% | **Net P/L:** $-74.42 | **Puncak Profit:** $5.48 (Erosi: 1458.03%)
 
@@ -42,23 +42,7 @@
 - **Entry #121 - #123:** RUGI ($-24.44) | 1W / 2L | Rata-rata durasi: 24.14 menit
 
 ## Analisis Evaluasi AI
-Berikut analisis singkat, padat, dan tuntas berdasarkan data evaluasi riset scalping otomatis:
-
-### 1. Evaluasi Profit vs Rugi
-* **Performa Keseluruhan:** Meskipun *win rate* cukup baik di angka 62.6% (77 win vs 46 loss), *net profit* masih negatif sebesar **-$74.42**. Hal ini disebabkan oleh dominasi kategori rugi besar (38 trade) yang menggerus hasil kemenangan kecil.
-* **Puncak Profit & Erosi:** Puncak profit (*peak profit*) tercatat di angka **$5.48**, namun mengalami erosi masif sebesar **$79.9** atau setara dengan **1458.03%**.
-* **Auto-Cut vs SL:** Mekanisme *auto-cut* berhasil mengamankan profit tidak stabil (24 trade), namun gagal meredam dampak dari *Stop Loss* (SL). Ukuran kerugian saat SL tertembak jauh lebih besar dibandingkan rata-rata profit yang berhasil dikumpulkan, menunjukkan rasio Risk-to-Reward (R:R) yang tidak seimbang.
-
-### 2. Evaluasi Durasi Tahan (Holding Time)
-* **Ke TP:** Rata-rata durasi mencapai TP adalah **13.19 menit**, menunjukkan bahwa target profit memerlukan waktu lebih lama untuk tercapai secara alami.
-* **Ke SL:** Rata-rata durasi ke SL adalah **9.38 menit**, mengindikasikan posisi yang salah arah cenderung bertahan cukup lama sebelum akhirnya mengenai batasan risiko.
-* **Auto-Cut Tanpa TP/SL:** Rata-rata durasi sangat cepat, yakni **2.9 menit**. Ini membuktikan sistem *auto-cut* bekerja responsif dalam memotong posisi ketika kondisi pasar mulai berbalik atau tidak stabil.
-
-### 3. Evaluasi Blok 10 Entry & Pola Kesalahan (`error_memory`)
-* **Blok Entry:** Performa sangat fluktuatif. Blok awal hingga tengah sempat mencetak hasil positif (contoh: Entry #101-#110 profit $35.42), namun memburuk drastis pada blok-blok akhir (#111-#123) dengan kerugian beruntun yang dalam, ditandai durasi tahan yang melar hingga 24–35 menit pada trade terakhir.
-* **Pola Kesalahan:** Berdasarkan *error_memory*, kesalahan dominan tercatat pada kategori **`rugi_skor_tinggi_ge_75` (37x)** dan **`rugi_tahan_lama_ge_10_menit` (10x)**. Ini menunjukkan bahwa sistem sering masuk pada sinyal dengan skor teknikal tinggi (di atas 75), namun gagal mengantisipasi pembalikan arah tren yang tajam sehingga posisi ditahan terlalu lama.
-
-### 4. Saran Penyetelan Parameter Konkret
-1. **Perketat Filter Sinyal & Skor Minimum (`min_probabilitas`):** Naikkan ambang batas probabilitas/skor entry dari 63 menjadi minimal 70–75 untuk menyaring sinyal palsu, mengingat mayoritas kerugian besar justru berasal dari trade dengan skor tinggi (`ge_75`).
-2. **Perpendek Batas Maksimal Durasi Tahan (`Max Holding Time`):** Terapkan fungsi *time-based stop* otomatis untuk menutup posisi yang berstatus *floating loss* atau tidak bergerak signifikan setelah 5–7 menit, guna mencegah durasi tahan melebihi 10 menit yang terbukti memicu rugi besar.
-3. **Optimalkan Rasio Risk-to-Reward (R:R) & Cut Profit:** Evaluasi ulang jarak *Stop Loss* agar lebih ketat (diperkecil) atau tingkatkan sensitivitas *auto-cut* pada rentang profit 10%-15% agar profit tidak tererosi kembali menjadi minus.
+**1. Evaluasi Profit vs Rugi**
+*   **Performa Netto:** Mengalami kerugian bersih sebesar **-$74.42** dari 123 trade (Win Rate: 62.6%, 77 Win vs 46 Loss). Kategori kerugian didominasi oleh `RUGI_BESAR` (38 trade).
+*   **Puncak Profit & Erosi:** Puncak profit (*peak*) tercatat sebesar **$5.48**, namun mengalami erosi parah sebesar **$79.90** atau setara dengan **1458.03%** dari puncak. Ini menunjukkan kegagalan sistem dalam mengamankan profit saat tren berbalik.
+*   **Auto-Cut vs SL:** Fitur auto-cut profit (10%-15%) dan `PROFIT_CUT_10_15_PCT` berhasil merealisasikan keuntungan di awal, namun ketika posisi berbalik, sistem gagal memotong kerugian secara
